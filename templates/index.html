@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TIX ID — Greedy Scheduler Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════ -->
+<header class="header">
+  <div class="logo">TIX<span> ID</span></div>
+  <div class="logo-sub">Greedy Scheduler</div>
+  <div class="header-pill">ALGORITHM SIMULATOR</div>
+  <nav class="header-nav">
+    <a class="nav-link" href="#teori">Teori</a>
+    <a class="nav-link" href="#simulator">Simulasi</a>
+    <a class="nav-link" href="#complexity">Kompleksitas</a>
+    <a class="nav-link" href="#dataset">Dataset</a>
+  </nav>
+</header>
+
+<!-- ═══════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge">🎬 &nbsp;Greedy Algorithm · Earliest Finish Time · TIX ID</div>
+  <h1>Optimasi Jadwal Film<br>dengan <span class="gold">Greedy Algorithm</span></h1>
+  <p>
+    Simulasi interaktif algoritma <em>Greedy Earliest Finish Time</em> untuk memilih
+    jadwal film terbanyak tanpa konflik waktu — diadaptasi langsung dari data TIX&nbsp;ID.
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">20</div>
+      <div class="hero-stat-label">Total Interval</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">6</div>
+      <div class="hero-stat-label">Judul Film</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">O(n log n)</div>
+      <div class="hero-stat-label">Time Complexity</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">4</div>
+      <div class="hero-stat-label">Film Optimal</div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- ═══════════════════════════════════════════
+     SECTION 1 — TEORI
+═══════════════════════════════════════════ -->
+<section id="teori">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <div class="sec-title">Dasar Teori Algoritma</div>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="theory-grid">
+    <div class="theory-card">
+      <div class="theory-icon">⚡</div>
+      <h3>Greedy Algorithm</h3>
+      <p>
+        Memilih solusi terbaik secara lokal di setiap langkah (<em>greedy choice</em>)
+        tanpa menelusuri seluruh kemungkinan. Pada Interval Scheduling, pendekatan ini
+        terbukti menghasilkan solusi <strong>globally optimal</strong>.
+      </p>
+      <span class="theory-tag">Greedy Choice Property</span>
+    </div>
+    <div class="theory-card">
+      <div class="theory-icon">🎯</div>
+      <h3>Earliest Finish Time</h3>
+      <p>
+        Strategi greedy yang memprioritaskan jadwal dengan <strong>waktu selesai paling awal</strong>.
+        Setelah setiap pilihan, waktu tersisa untuk jadwal berikutnya menjadi sebesar mungkin
+        — menjamin jumlah film terpilih dimaksimalkan.
+      </p>
+      <span class="theory-tag">Optimal Strategy</span>
+    </div>
+    <div class="theory-card">
+      <div class="theory-icon">📐</div>
+      <h3>Interval Scheduling</h3>
+      <p>
+        Setiap jadwal film direpresentasikan sebagai interval
+        <strong>J = (f, s, e)</strong>: f = judul, s = waktu mulai, e = waktu selesai.
+        Tujuan: cari R ⊆ J dengan |R| maksimum dan tidak ada dua jadwal di R yang overlap.
+      </p>
+      <span class="theory-tag">Problem Formulation</span>
+    </div>
+    <div class="theory-card">
+      <div class="theory-icon">📊</div>
+      <h3>Kelas Kompleksitas P</h3>
+      <p>
+        Interval Scheduling tergolong kelas <strong>P (Polynomial Time)</strong> — dapat
+        diselesaikan dalam <strong>O(n log n)</strong>. Bukan NP-hard maupun NP-complete,
+        sehingga sangat efisien untuk dataset besar sekalipun.
+      </p>
+      <span class="theory-tag">Complexity Class</span>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('pseudo', this)">📝 Pseudocode</button>
+    <button class="tab-btn" onclick="switchTab('formulation', this)">📐 Formulasi</button>
+    <button class="tab-btn" onclick="switchTab('insight', this)">💡 Insight</button>
+  </div>
+
+  <!-- Tab: Pseudocode -->
+  <div id="tab-pseudo" class="tab-pane active">
+    <div class="pseudo">
+      <span id="ps0" class="ps-line"><span class="kw">ALGORITHM</span> PemilihanJadwalFilm_Greedy</span>
+      <span id="ps1" class="ps-line"><span class="kw">INPUT</span>  : J = daftar jadwal film (f, s, e)</span>
+      <span id="ps2" class="ps-line"><span class="kw">OUTPUT</span> : R = himpunan jadwal film terpilih</span>
+      <span class="ps-line">&nbsp;</span>
+      <span id="ps3" class="ps-line"><span class="cm">// Langkah 1: Urutkan berdasarkan waktu selesai (ascending)</span></span>
+      <span id="ps4" class="ps-line"><span class="fn">SORT</span> J berdasarkan <span class="hl">e</span> secara ascending &nbsp; <span class="cm">// O(n log n)</span></span>
+      <span class="ps-line">&nbsp;</span>
+      <span id="ps5" class="ps-line"><span class="cm">// Langkah 2: Inisialisasi himpunan hasil dan penanda waktu</span></span>
+      <span id="ps6" class="ps-line">R ← <span class="hl">∅</span> &nbsp;&nbsp; last_end ← 0</span>
+      <span class="ps-line">&nbsp;</span>
+      <span id="ps7" class="ps-line"><span class="cm">// Langkah 3: Pilih jadwal pertama (selalu optimal)</span></span>
+      <span id="ps8" class="ps-line">R ← R ∪ {J[1]} &nbsp;&nbsp; last_end ← J[1].e</span>
+      <span class="ps-line">&nbsp;</span>
+      <span id="ps9" class="ps-line"><span class="cm">// Langkah 4: Iterasi seleksi jadwal berikutnya</span></span>
+      <span id="ps10" class="ps-line"><span class="kw">FOR</span> i ← 2 <span class="kw">TO</span> n <span class="kw">DO</span></span>
+      <span id="ps11" class="ps-line">&nbsp;&nbsp;<span class="kw">IF</span> J[i].s ≥ last_end <span class="kw">THEN</span> &nbsp;&nbsp;<span class="cm">// tidak konflik</span></span>
+      <span id="ps12" class="ps-line">&nbsp;&nbsp;&nbsp;&nbsp;R ← R ∪ {J[i]} &nbsp;&nbsp; last_end ← J[i].e &nbsp;<span class="cm">// pilih & update</span></span>
+      <span id="ps13" class="ps-line">&nbsp;&nbsp;<span class="kw">END IF</span></span>
+      <span id="ps14" class="ps-line"><span class="kw">END FOR</span></span>
+      <span class="ps-line">&nbsp;</span>
+      <span id="ps15" class="ps-line"><span class="cm">// Langkah 5: Kembalikan himpunan jadwal terpilih</span></span>
+      <span id="ps16" class="ps-line"><span class="kw">RETURN</span> R</span>
+    </div>
+  </div>
+
+  <!-- Tab: Formulasi -->
+  <div id="tab-formulation" class="tab-pane">
+    <div class="card">
+      <div class="theory-grid" style="margin-bottom:0">
+        <div class="theory-card">
+          <h3>Input</h3>
+          <p>
+            J = {J₁, J₂, …, Jₙ}<br>
+            dimana Jᵢ = (fᵢ, sᵢ, eᵢ)<br>
+            fᵢ = judul film<br>
+            sᵢ = jam mulai<br>
+            eᵢ = jam selesai
+          </p>
+        </div>
+        <div class="theory-card">
+          <h3>Output</h3>
+          <p>
+            R ⊆ J dimana<br>
+            ∀ Jₐ, J_b ∈ R, a ≠ b ⇒ Jₐ ∩ J_b = ∅<br>
+            (tidak ada irisan waktu antara dua jadwal manapun yang terpilih)
+          </p>
+        </div>
+        <div class="theory-card">
+          <h3>Objective Function</h3>
+          <p>
+            Maximize |R|<br>
+            dengan kendala:<br>
+            sⱼ ≥ eᵢ untuk setiap pasangan Jᵢ, Jⱼ berurutan di R
+          </p>
+        </div>
+        <div class="theory-card">
+          <h3>Constraints</h3>
+          <p>
+            • Setiap jadwal memiliki s &lt; e<br>
+            • Dua jadwal terpilih tidak boleh overlap<br>
+            • Setiap jadwal hanya dapat dipilih satu kali<br>
+            • Urutan seleksi berdasarkan EFT
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Insight -->
+  <div id="tab-insight" class="tab-pane">
+    <div class="card">
+      <div class="theory-grid" style="margin-bottom:0">
+        <div class="theory-card">
+          <h3>Greedy Choice Property</h3>
+          <p>
+            Memilih jadwal dengan end time paling awal selalu aman — tidak pernah
+            menghalangi pilihan jadwal lain yang belum dipilih. Ini adalah fondasi
+            korrektness algoritma.
+          </p>
+        </div>
+        <div class="theory-card">
+          <h3>Optimal Substructure</h3>
+          <p>
+            Setelah memilih J₁ (EFT pertama), sub-masalah sisa himpunan jadwal
+            yang kompatibel memiliki struktur yang sama persis — memenuhi
+            syarat greedy approach.
+          </p>
+        </div>
+        <div class="theory-card">
+          <h3>End Time &gt; Start Time</h3>
+          <p>
+            Parameter waktu selesai (end time) lebih menentukan dibanding waktu
+            mulai dalam memaksimalkan jumlah jadwal yang dapat dipilih tanpa konflik.
+          </p>
+        </div>
+        <div class="theory-card">
+          <h3>Trade-off</h3>
+          <p>
+            Greedy menjamin optimalitas untuk <em>jumlah</em> film, bukan preferensi
+            (genre, rating, harga). Untuk kriteria campuran, diperlukan bobot tambahan
+            atau DP.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     SECTION 2 — SIMULATOR
+═══════════════════════════════════════════ -->
+<section id="simulator">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <div class="sec-title">Simulator Interaktif</div>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="sim-layout">
+
+    <!-- ── Control Panel ── -->
+    <div class="ctrl-panel">
+      <div class="ctrl-header">
+        <h2>⚙ Panel Kontrol</h2>
+        <p>Atur parameter simulasi</p>
+      </div>
+      <div class="ctrl-body">
+
+        <!-- Mode -->
+        <div class="ctrl-group">
+          <span class="ctrl-label">Mode Simulasi</span>
+          <div class="toggle-grid">
+            <button class="toggle-btn active" data-mode="auto" onclick="setMode('auto')">
+              ▶ Otomatis
+              <small>Langsung selesai</small>
+            </button>
+            <button class="toggle-btn" data-mode="step" onclick="setMode('step')">
+              ⏭ Step-by-Step
+              <small>Per langkah</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Speed -->
+        <div class="ctrl-group" id="speedGroup">
+          <span class="ctrl-label">Kecepatan Animasi</span>
+          <div class="speed-grid">
+            <button class="toggle-btn" data-speed="1500" onclick="setSpeed(1500, this)">🐢<br><small>Lambat</small></button>
+            <button class="toggle-btn active" data-speed="700"  onclick="setSpeed(700,  this)">🚶<br><small>Normal</small></button>
+            <button class="toggle-btn" data-speed="180" onclick="setSpeed(180,  this)">⚡<br><small>Cepat</small></button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Sliders -->
+        <div class="ctrl-group">
+          <span class="ctrl-label">Jam Mulai Tersedia</span>
+          <div class="time-big" id="startDisp">14:00</div>
+          <div class="time-note">Waktu paling awal kamu bisa nonton</div>
+          <input type="range" id="startSlider" min="840" max="1320" step="5" value="840">
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-label">Jam Selesai Tersedia</span>
+          <div class="time-big" id="endDisp">23:00</div>
+          <div class="time-note">Waktu paling akhir kamu harus pulang</div>
+          <input type="range" id="endSlider" min="840" max="1380" step="5" value="1380">
+        </div>
+
+        <div class="divider"></div>
+
+        <button class="btn-primary" id="runBtn" onclick="runGreedy()">
+          ▶ &nbsp;Jalankan Greedy
+        </button>
+        <button class="btn-step" id="stepBtn" onclick="nextStep()">
+          ⏭ &nbsp;Langkah Berikutnya
+        </button>
+        <button class="btn-secondary" onclick="resetAll()">
+          ↺ &nbsp;Reset Simulasi
+        </button>
+
+        <div class="divider"></div>
+
+        <div class="legend">
+          <strong>🔑 Legenda</strong>
+          <span class="dot" style="background:#c8960c"></span> Dipilih (optimal)<br>
+          <span class="dot" style="background:rgba(255,255,255,0.15)"></span> Konflik / Skip<br>
+          <span style="font-size:12px;opacity:0.5">⌐ ¬</span> Di luar rentang waktu<br>
+          <span class="dot" style="background:rgba(200,150,12,0.5);border:1px solid #c8960c"></span> Sedang diperiksa
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Result Panel ── -->
+    <div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-box hl">
+          <div class="stat-n" id="s-sel">–</div>
+          <div class="stat-l">Film Dipilih</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-n" id="s-skip">–</div>
+          <div class="stat-l">Konflik / Skip</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-n" id="s-out">–</div>
+          <div class="stat-l">Luar Rentang</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-n">20</div>
+          <div class="stat-l">Total Dataset</div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="tl-wrap">
+        <div class="tl-title">📊 Visualisasi Timeline per Film</div>
+        <div class="tl-rows" id="tlRows"></div>
+        <div class="tl-axis">
+          <span id="tl-s">14:00</span>
+          <span id="tl-m">18:30</span>
+          <span id="tl-e">23:00</span>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <div class="table-head">
+          <h3>📋 Dataset Jadwal (Diurutkan EFT)</h3>
+          <span>Urutan earliest finish time</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Film</th>
+                <th>Mulai</th>
+                <th>Selesai</th>
+                <th>Durasi</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Step Log -->
+      <div class="step-log">
+        <div class="step-log-head">
+          <span>📜 Log Langkah Algoritma</span>
+        </div>
+        <div class="step-log-body" id="stepLogBody">
+          <div class="step-empty">
+            Tekan <strong style="color:#e8a900">Jalankan Greedy</strong> untuk memulai simulasi...
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /sim-layout -->
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     SECTION 3 — COMPLEXITY
+═══════════════════════════════════════════ -->
+<section id="complexity">
+  <div class="sec-head">
+    <div class="sec-num">03</div>
+    <div class="sec-title">Analisis Kompleksitas</div>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="cx-grid">
+    <div class="cx-card hl">
+      <div class="cx-formula">O(n log n)</div>
+      <div class="cx-label">Time Complexity</div>
+      <div class="cx-desc">Didominasi proses sorting. Seleksi iteratif O(n). Total: O(n log n) + O(n) = <strong>O(n log n)</strong></div>
+    </div>
+    <div class="cx-card">
+      <div class="cx-formula">O(n)</div>
+      <div class="cx-label">Space Complexity</div>
+      <div class="cx-desc">Input O(n) + output R O(n) + variabel konstan O(1) = <strong>O(n)</strong></div>
+    </div>
+    <div class="cx-card">
+      <div class="cx-formula">Kelas P</div>
+      <div class="cx-label">Complexity Class</div>
+      <div class="cx-desc">Polynomial time — bukan NP-hard, bukan NP-complete. Algoritma deterministik efisien tersedia.</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-wrap">
+      <div class="chart-title">Perbandingan Growth Rate</div>
+      <div style="position:relative;height:220px">
+        <canvas id="growthChart"></canvas>
+      </div>
+      <div class="chart-legend">
+        <span><span class="cl-dot" style="background:#c8960c;height:3px"></span>O(n log n) — Greedy</span>
+        <span><span class="cl-dot" style="background:#378add;height:3px"></span>O(n)</span>
+        <span><span class="cl-dot" style="background:#ef4444;height:3px"></span>O(n²)</span>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Skalabilitas Waktu Eksekusi (relatif, ms)</div>
+      <div style="position:relative;height:220px">
+        <canvas id="scaleChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison Table -->
+  <div class="table-wrap">
+    <div class="table-head">
+      <h3>⚖ Perbandingan Algoritma</h3>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Aspek</th>
+            <th style="color:var(--gold2)">★ Greedy (EFT)</th>
+            <th>Dynamic Programming</th>
+            <th>Random Selection</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="cmp-row-greedy">
+            <td>Kompleksitas Waktu</td>
+            <td class="cmp-best">O(n log n)</td>
+            <td class="cmp-mid">O(n²) atau lebih</td>
+            <td class="cmp-best">O(n)</td>
+          </tr>
+          <tr class="cmp-row-greedy">
+            <td>Jaminan Optimalitas</td>
+            <td class="cmp-best">✓ Optimal (interval scheduling)</td>
+            <td class="cmp-best">✓ Optimal (semua kasus)</td>
+            <td class="cmp-bad">✗ Tidak terjamin</td>
+          </tr>
+          <tr class="cmp-row-greedy">
+            <td>Kompleksitas Implementasi</td>
+            <td class="cmp-best">Rendah</td>
+            <td class="cmp-bad">Tinggi</td>
+            <td class="cmp-best">Sangat Rendah</td>
+          </tr>
+          <tr class="cmp-row-greedy">
+            <td>Kebutuhan Memori</td>
+            <td class="cmp-best">O(n) — Rendah</td>
+            <td class="cmp-bad">O(n²) — Tinggi</td>
+            <td class="cmp-best">O(1) — Minimal</td>
+          </tr>
+          <tr class="cmp-row-greedy">
+            <td>Kesesuaian Kasus Ini</td>
+            <td class="cmp-best">★★★ Sangat Sesuai</td>
+            <td class="cmp-mid">★★ Kurang Efisien</td>
+            <td class="cmp-bad">★ Tidak Sesuai</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     SECTION 4 — DATASET
+═══════════════════════════════════════════ -->
+<section id="dataset">
+  <div class="sec-head">
+    <div class="sec-num">04</div>
+    <div class="sec-title">Dataset Lengkap — TIX ID</div>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="stats-row" style="margin-bottom:20px">
+    <div class="stat-box">
+      <div class="stat-n">6</div>
+      <div class="stat-l">Judul Film</div>
+    </div>
+    <div class="stat-box hl">
+      <div class="stat-n">20</div>
+      <div class="stat-l">Total Interval</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-n">14:05</div>
+      <div class="stat-l">Tayang Paling Awal</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-n">22:43</div>
+      <div class="stat-l">Tayang Paling Akhir</div>
+    </div>
+  </div>
+
+  <div class="table-wrap" style="margin-bottom:20px">
+    <div class="table-head">
+      <h3>📽 Semua Jadwal Film</h3>
+      <span>Diadaptasi dari TIX ID</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Film</th>
+            <th>Jam Mulai</th>
+            <th>Jam Selesai</th>
+            <th>Durasi</th>
+          </tr>
+        </thead>
+        <tbody id="fullDatasetBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-wrap">
+      <div class="chart-title">Distribusi Jadwal per Film</div>
+      <div style="position:relative;height:200px">
+        <canvas id="distChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Distribusi Waktu Mulai</div>
+      <div style="position:relative;height:200px">
+        <canvas id="timeChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /page -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">TIX<span> ID</span></div>
+  <p>
+    Simulasi Algoritma Greedy — <em>Earliest Finish Time Strategy</em><br>
+    Implementasi pada Aplikasi TIX ID untuk Optimasi Pemilihan Jadwal Film<br>
+    <span class="gold">Auliya Nadya Putri &nbsp;·&nbsp; Refa Adinda Putri</span><br>
+    Departemen Informatika — Universitas Siliwangi
+  </p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
